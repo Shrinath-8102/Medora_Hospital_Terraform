@@ -122,6 +122,12 @@ resource "aws_security_group" "app" {
     protocol        = "tcp"
     security_groups = [aws_security_group.alb.id]
   }
+  ingress {
+    from_port       = 9100
+    to_port         = 9100
+    protocol        = "tcp"
+    security_groups = [aws_security_group.monitoring.id]
+  }
   egress {
     from_port   = 0
     to_port     = 0
@@ -294,9 +300,24 @@ resource "aws_launch_template" "main" {
       }
     }
     NGINX
+    useradd -rs /bin/false node_exporter
+    curl -LO https://github.com/prometheus/node_exporter/releases/download/v1.8.2/node_exporter-1.8.2.linux-amd64.tar.gz
+    tar xzf node_exporter-1.8.2.linux-amd64.tar.gz
+    cp node_exporter-1.8.2.linux-amd64/node_exporter /usr/local/bin/
+    cat > /etc/systemd/system/node_exporter.service <<'NODE'
+    [Unit]
+    Description=node exporter
+    After=network.target
+    [Service]
+    User=node_exporter
+    ExecStart=/usr/local/bin/node_exporter
+    [Install]
+    WantedBy=multi-user.target
+    NODE
     systemctl daemon-reload
     systemctl enable --now cloud-store
     systemctl enable --now nginx
+    systemctl enable --now node_exporter
   EOF
   )
 }
@@ -319,6 +340,12 @@ resource "aws_autoscaling_group" "main" {
     preferences {
       min_healthy_percentage = 50
     }
+  }
+
+  tag {
+    key                 = "Name"
+    value               = "cloud-store-app"
+    propagate_at_launch = true
   }
 }
 
