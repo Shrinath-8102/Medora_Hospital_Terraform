@@ -9,13 +9,20 @@ terraform {
       version = "~> 3.0"
     }
   }
+
+  backend "s3" {
+    bucket       = "medora-tfstate-589919107"
+    key          = "medora/terraform.tfstate"
+    region       = "us-east-1"
+    use_lockfile = true
+  }
 }
 
 provider "aws" {
   region = "us-east-1"
 }
 
-# Network
+# network
 resource "aws_vpc" "main" {
   cidr_block           = "10.0.0.0/16"
   enable_dns_hostnames = true
@@ -82,7 +89,7 @@ resource "aws_route_table_association" "private" {
   route_table_id = aws_route_table.private.id
 }
 
-# Security groups
+# security groups
 resource "aws_security_group" "alb" {
   name   = "alb-sg"
   vpc_id = aws_vpc.main.id
@@ -135,12 +142,12 @@ resource "aws_security_group" "db" {
   egress {
     from_port   = 0
     to_port     = 0
-    protocol        = "-1"
+    protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
   }
 }
 
-# Load balancer
+# load balancer
 resource "aws_lb" "main" {
   name               = "cloud-store-alb"
   load_balancer_type = "application"
@@ -168,7 +175,7 @@ resource "aws_lb_listener" "http" {
   }
 }
 
-# Application code storage
+# code files bucket
 resource "aws_s3_bucket" "code" {
   bucket        = "cloud-store-code-589919107"
   force_destroy = true
@@ -188,7 +195,7 @@ resource "aws_s3_object" "frontend" {
   etag   = filemd5("../frontend/index.html")
 }
 
-# IAM role for EC2 with least privilege access
+# iam role for ec2
 resource "aws_iam_role" "ec2" {
   name = "cloud-store-ec2-role"
   assume_role_policy = jsonencode({
@@ -231,7 +238,7 @@ resource "aws_iam_instance_profile" "ec2" {
   role = aws_iam_role.ec2.name
 }
 
-# Servers
+# servers
 data "aws_ami" "amazon_linux" {
   most_recent = true
   owners      = ["amazon"]
@@ -253,14 +260,14 @@ resource "aws_launch_template" "main" {
 
   user_data = base64encode(<<-EOF
     #!/bin/bash
-    # Code version: ${aws_s3_object.backend.etag}-${aws_s3_object.frontend.etag}
+    # code version ${aws_s3_object.backend.etag}-${aws_s3_object.frontend.etag}
     dnf install -y nginx python3 python3-pip
     pip3 install flask psycopg2-binary boto3
     aws s3 cp s3://${aws_s3_bucket.code.bucket}/app.py /opt/app.py
     aws s3 cp s3://${aws_s3_bucket.code.bucket}/index.html /usr/share/nginx/html/index.html
     cat > /etc/systemd/system/cloud-store.service <<'SERVICE'
     [Unit]
-    Description=Medora Hospital backend
+    Description=hospital backend
     After=network.target
     [Service]
     Environment=DB_HOST=${aws_db_instance.main.address}
@@ -315,7 +322,7 @@ resource "aws_autoscaling_group" "main" {
   }
 }
 
-# Database
+# database
 resource "aws_db_subnet_group" "main" {
   name       = "cloud-store-db-subnets"
   subnet_ids = aws_subnet.private[*].id
@@ -351,10 +358,44 @@ resource "aws_db_instance" "main" {
   skip_final_snapshot    = true
 }
 
+# github actions deploy role
+resource "aws_iam_openid_connect_provider" "github" {
+  url             = "https://token.actions.githubusercontent.com"
+  client_id_list  = ["sts.amazonaws.com"]
+  thumbprint_list = ["6938fd4d98bab03faadb97b34396831e3780aea1"]
+}
+
+resource "aws_iam_role" "github" {
+  name = "github-deploy-role"
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Federated = aws_iam_openid_connect_provider.github.arn }
+      Action    = "sts:AssumeRoleWithWebIdentity"
+      Condition = {
+        StringEquals = {
+          "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
+          "token.actions.githubusercontent.com:sub" = "repo:Shrinath-8102/Medroe_Hospital_Terraform:ref:refs/heads/main"
+        }
+      }
+    }]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "github" {
+  role       = aws_iam_role.github.name
+  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
+}
+
 output "alb_dns_name" {
   value = aws_lb.main.dns_name
 }
 
 output "db_endpoint" {
   value = aws_db_instance.main.endpoint
+}
+
+output "github_role_arn" {
+  value = aws_iam_role.github.arn
 }
