@@ -88,3 +88,32 @@ using it to avoid unnecessary billing.
 ```bash
 terraform destroy
 ```
+
+
+**Screenshots**
+
+<img width="1600" height="899" alt="Home" src="https://github.com/user-attachments/assets/24f1f8cb-38ae-42ed-98bb-29dade1cfaf1" />
+
+
+
+
+
+<img width="1600" height="899" alt="Logged_user" src="https://github.com/user-attachments/assets/212eeabd-6e27-4493-b4b5-d764c356bad0" />
+
+
+<img width="1600" height="899" alt="Cloudwatch" src="https://github.com/user-attachments/assets/b944a46d-ea59-4286-b7ee-59910b14a13f" />
+
+
+<img width="1600" height="899" alt="Prometheus" src="https://github.com/user-attachments/assets/0f3b093c-e42e-456f-a7ee-11cffb1518c6" />
+
+
+<img width="1600" height="899" alt="Grafana" src="https://github.com/user-attachments/assets/0c52c4e5-e706-4964-9f69-7e14115e2fe0" />
+
+
+<img width="1600" height="899" alt="Github_Actions" src="https://github.com/user-attachments/assets/19f53974-5917-420a-928b-e59b58fd3430" />
+
+
+
+
+
+
