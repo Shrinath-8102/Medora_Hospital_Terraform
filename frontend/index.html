@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Medora Hospital</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background: #07182b;
+        color: #e8eef6;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: "Playfair Display", serif;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 6%;
+        position: sticky;
+        top: 0;
+        background: rgba(7, 24, 43, 0.92);
+        backdrop-filter: blur(10px);
+        z-index: 10;
+      }
+      .logo {
+        font-family: "Playfair Display", serif;
+        font-size: 30px;
+        color: #fff;
+      }
+      .logo span {
+        color: #c9a45c;
+      }
+      nav a {
+        color: #cbd8e6;
+        text-decoration: none;
+        margin: 0 16px;
+        font-weight: 500;
+      }
+      .btn {
+        background: linear-gradient(135deg, #0e9f8a, #0b7c8c);
+        color: #fff;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 30px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .btn.gold {
+        background: linear-gradient(135deg, #c9a45c, #a9823f);
+      }
+      .hero {
+        padding: 90px 6%;
+        background:
+          radial-gradient(
+            circle at 80% 20%,
+            rgba(14, 159, 138, 0.35),
+            transparent 45%
+          ),
+          linear-gradient(135deg, #07182b, #0b2a4a);
+      }
+      .hero small {
+        color: #c9a45c;
+        letter-spacing: 3px;
+        font-weight: 700;
+      }
+      .hero h1 {
+        font-size: 58px;
+        line-height: 1.1;
+        margin: 18px 0;
+        color: #fff;
+      }
+      .hero p {
+        max-width: 560px;
+        color: #b9c9dc;
+        font-size: 18px;
+        line-height: 1.6;
+        margin-bottom: 30px;
+      }
+      .stats {
+        display: flex;
+        gap: 40px;
+        margin-top: 50px;
+      }
+      .stats b {
+        font-size: 30px;
+        color: #c9a45c;
+        display: block;
+      }
+      section {
+        padding: 70px 6%;
+      }
+      section h2 {
+        font-size: 40px;
+        color: #fff;
+        margin-bottom: 8px;
+      }
+      .sub {
+        color: #9fb3c8;
+        margin-bottom: 36px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 24px;
+      }
+      .card {
+        background: linear-gradient(160deg, #0d2745, #0a1f38);
+        border: 1px solid rgba(201, 164, 92, 0.25);
+        border-radius: 20px;
+        padding: 28px;
+      }
+      .avatar {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #0e9f8a, #c9a45c);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        font-family: "Playfair Display", serif;
+        color: #fff;
+        margin-bottom: 16px;
+      }
+      .card h3 {
+        font-size: 24px;
+        color: #fff;
+      }
+      .spec {
+        color: #2dd4bf;
+        font-weight: 600;
+        margin: 6px 0;
+      }
+      .card p {
+        color: #a9bccd;
+        line-height: 1.55;
+        font-size: 14px;
+      }
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        margin: 18px 0;
+        color: #e8eef6;
+        font-weight: 600;
+      }
+      .modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        align-items: center;
+        justify-content: center;
+        z-index: 20;
+      }
+      .box {
+        background: #0d2745;
+        border: 1px solid rgba(201, 164, 92, 0.4);
+        border-radius: 20px;
+        padding: 34px;
+        width: min(440px, 92vw);
+        max-height: 90vh;
+        overflow: auto;
+      }
+      .box h3 {
+        font-size: 28px;
+        color: #fff;
+        margin-bottom: 20px;
+      }
+      input {
+        width: 100%;
+        padding: 13px 16px;
+        margin-bottom: 14px;
+        border-radius: 12px;
+        border: 1px solid #2a4a6e;
+        background: #07182b;
+        color: #fff;
+        font-family: "Inter", sans-serif;
+      }
+      .slots {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 14px 0 20px;
+      }
+      .slot {
+        padding: 10px 16px;
+        border-radius: 24px;
+        border: 1px solid #0e9f8a;
+        background: transparent;
+        color: #2dd4bf;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .slot.selected {
+        background: #0e9f8a;
+        color: #fff;
+      }
+      .slot:disabled {
+        border-color: #33475e;
+        color: #5b6f84;
+        text-decoration: line-through;
+        cursor: not-allowed;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #0d2745;
+        border-radius: 16px;
+        overflow: hidden;
+      }
+      th,
+      td {
+        padding: 15px;
+        text-align: left;
+        border-bottom: 1px solid #1c3a5c;
+      }
+      th {
+        color: #c9a45c;
+      }
+      .badge {
+        background: rgba(14, 159, 138, 0.2);
+        color: #2dd4bf;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      footer {
+        padding: 40px 6%;
+        text-align: center;
+        color: #8fa5bc;
+        border-top: 1px solid #16324f;
+      }
+      @media (max-width: 700px) {
+        nav {
+          display: none;
+        }
+        .hero h1 {
+          font-size: 38px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">Medora <span>Hospital</span></div>
+      <nav>
+        <a href="#doctors">Doctors</a><a href="#appointments">My Appointments</a
+        ><a href="#admin">Schedule</a>
+      </nav>
+      <div id="authArea">
+        <button class="btn gold" onclick="openModal('authModal')">Login</button>
+      </div>
+    </header>
+
+    <div class="hero">
+      <small>PREMIUM HEALTHCARE</small>
+      <h1>Your health,<br />booked in minutes.</h1>
+      <p>
+        Choose a specialist, pick a date and time that suits you, and receive
+        your confirmation instantly by email.
+      </p>
+      <a href="#doctors"
+        ><button class="btn gold">Book an Appointment</button></a
+      >
+      <div class="stats">
+        <div><b>25+</b>Specialists</div>
+        <div><b>4.9</b>Patient Rating</div>
+        <div><b>24/7</b>Emergency Care</div>
+      </div>
+    </div>
+
+    <section id="doctors">
+      <h2>Our Specialists</h2>
+      <p class="sub">Select a doctor to see available dates and time slots.</p>
+      <div class="grid" id="doctorGrid"></div>
+    </section>
+
+    <section id="appointments">
+      <h2>My Appointments</h2>
+      <p class="sub">Your upcoming visits at Medora Hospital.</p>
+      <div id="myList">
+        <p class="sub">Please login to see your appointments.</p>
+      </div>
+    </section>
+
+    <section id="admin">
+      <h2>Hospital Schedule</h2>
+      <p class="sub">Who is coming, on which date, and at what time.</p>
+      <div id="adminList"></div>
+    </section>
+
+    <footer>
+      Medora Hospital &middot; Open 24/7 &middot; Emergency: 1800-123-4567
+    </footer>
+
+    <div class="modal" id="authModal">
+      <div class="box">
+        <h3 id="authTitle">Welcome Back</h3>
+        <input id="nameInput" placeholder="Full name" style="display: none" />
+        <input id="emailInput" placeholder="Email" />
+        <input id="passInput" type="password" placeholder="Password" />
+        <button
+          class="btn"
+          style="width: 100%"
+          onclick="submitAuth()"
+          id="authBtn"
+        >
+          Login
+        </button>
+        <p style="text-align: center; margin-top: 16px; color: #9fb3c8">
+          <a
+            href="#"
+            onclick="toggleAuth(event)"
+            id="authSwitch"
+            style="color: #c9a45c"
+            >New patient? Create account</a
+          >
+        </p>
+        <p style="text-align: center; margin-top: 10px">
+          <a href="#" onclick="closeModal('authModal')" style="color: #9fb3c8"
+            >Close</a
+          >
+        </p>
+      </div>
+    </div>
+
+    <div class="modal" id="bookModal">
+      <div class="box">
+        <h3 id="bookTitle">Book Appointment</h3>
+        <label style="color: #9fb3c8">Select date</label>
+        <input type="date" id="dateInput" onchange="loadSlots()" />
+        <label style="color: #9fb3c8">Available time slots</label>
+        <div class="slots" id="slotArea"></div>
+        <button class="btn gold" style="width: 100%" onclick="confirmBooking()">
+          Confirm Appointment
+        </button>
+        <p style="text-align: center; margin-top: 12px">
+          <a href="#" onclick="closeModal('bookModal')" style="color: #9fb3c8"
+            >Cancel</a
+          >
+        </p>
+      </div>
+    </div>
+
+    <script>
+      let user = null,
+        authMode = "login",
+        selectedDoctor = null,
+        selectedSlot = null;
+
+      async function api(url, method = "GET", body = null) {
+        const r = await fetch(url, {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: body ? JSON.stringify(body) : null,
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || "Something went wrong");
+        return data;
+      }
+      function openModal(id) {
+        document.getElementById(id).style.display = "flex";
+      }
+      function closeModal(id) {
+        document.getElementById(id).style.display = "none";
+      }
+
+      function toggleAuth(e) {
+        e.preventDefault();
+        authMode = authMode === "login" ? "register" : "login";
+        document.getElementById("nameInput").style.display =
+          authMode === "register" ? "block" : "none";
+        document.getElementById("authTitle").textContent =
+          authMode === "register" ? "Create Account" : "Welcome Back";
+        document.getElementById("authBtn").textContent =
+          authMode === "register" ? "Create Account" : "Login";
+        document.getElementById("authSwitch").textContent =
+          authMode === "register"
+            ? "Already have an account? Login"
+            : "New patient? Create account";
+      }
+      async function submitAuth() {
+        try {
+          const body = {
+            name: document.getElementById("nameInput").value,
+            email: document.getElementById("emailInput").value,
+            password: document.getElementById("passInput").value,
+          };
+          user = await api("/api/" + authMode, "POST", body);
+          closeModal("authModal");
+          renderAuth();
+          loadMine();
+        } catch (err) {
+          alert(err.message);
+        }
+      }
+      async function logout() {
+        await api("/api/logout", "POST");
+        user = null;
+        renderAuth();
+        loadMine();
+      }
+      function renderAuth() {
+        document.getElementById("authArea").innerHTML = user
+          ? `<span style="margin-right:14px;color:#c9a45c;font-weight:600">${user.name}</span>
+       <button class="btn" onclick="logout()">Logout</button>`
+          : `<button class="btn gold" onclick="openModal('authModal')">Login</button>`;
+      }
+
+      async function loadDoctors() {
+        const doctors = await api("/api/doctors");
+        document.getElementById("doctorGrid").innerHTML = doctors
+          .map(
+            (d) => `
+    <div class="card">
+      <div class="avatar">${d.name.replace("Dr. ", "")[0]}</div>
+      <h3>${d.name}</h3><div class="spec">${d.speciality}</div>
+      <p>${d.about}</p>
+      <div class="meta"><span>Fee: &#8377;${d.fee}</span><span>&#9733; ${d.rating}</span></div>
+      <button class="btn" onclick="startBooking(${d.id},'${d.name}')">Book Appointment</button>
+    </div>`,
+          )
+          .join("");
+      }
+      function startBooking(id, name) {
+        if (!user) {
+          openModal("authModal");
+          return;
+        }
+        selectedDoctor = id;
+        selectedSlot = null;
+        document.getElementById("bookTitle").textContent = "Book with " + name;
+        const dateInput = document.getElementById("dateInput");
+        dateInput.min = new Date().toISOString().split("T")[0];
+        dateInput.value = dateInput.min;
+        openModal("bookModal");
+        loadSlots();
+      }
+      async function loadSlots() {
+        selectedSlot = null;
+        const date = document.getElementById("dateInput").value;
+        const slots = await api(
+          `/api/slots?doctor_id=${selectedDoctor}&date=${date}`,
+        );
+        document.getElementById("slotArea").innerHTML = slots
+          .map(
+            (s) =>
+              `<button class="slot" ${s.available ? "" : "disabled"} onclick="pickSlot(this,'${s.time}')">${s.time}</button>`,
+          )
+          .join("");
+      }
+      function pickSlot(el, time) {
+        document
+          .querySelectorAll(".slot")
+          .forEach((s) => s.classList.remove("selected"));
+        el.classList.add("selected");
+        selectedSlot = time;
+      }
+      async function confirmBooking() {
+        if (!selectedSlot) {
+          alert("Please select a time slot.");
+          return;
+        }
+        try {
+          const r = await api("/api/book", "POST", {
+            doctor_id: selectedDoctor,
+            date: document.getElementById("dateInput").value,
+            time: selectedSlot,
+          });
+          closeModal("bookModal");
+          alert(
+            r.email_sent
+              ? "Appointment confirmed. Confirmation email sent to " +
+                  user.email
+              : "Appointment confirmed. Email could not be sent.",
+          );
+          loadMine();
+          loadAdmin();
+        } catch (err) {
+          alert(err.message);
+        }
+      }
+      function table(rows, cols) {
+        if (!rows.length) return '<p class="sub">No appointments yet.</p>';
+        return (
+          `<table><tr>${cols.map((c) => `<th>${c[0]}</th>`).join("")}</tr>` +
+          rows
+            .map(
+              (r) =>
+                `<tr>${cols.map((c) => `<td>${c[1] === "status" ? `<span class="badge">${r[c[1]]}</span>` : r[c[1]]}</td>`).join("")}</tr>`,
+            )
+            .join("") +
+          "</table>"
+        );
+      }
+      async function loadMine() {
+        if (!user) {
+          document.getElementById("myList").innerHTML =
+            '<p class="sub">Please login to see your appointments.</p>';
+          return;
+        }
+        const rows = await api("/api/my-appointments");
+        document.getElementById("myList").innerHTML = table(rows, [
+          ["Doctor", "doctor"],
+          ["Speciality", "speciality"],
+          ["Date", "date"],
+          ["Time", "time"],
+          ["Status", "status"],
+        ]);
+      }
+      async function loadAdmin() {
+        const rows = await api("/api/admin/today");
+        document.getElementById("adminList").innerHTML = table(rows, [
+          ["Patient", "patient"],
+          ["Doctor", "doctor"],
+          ["Date", "date"],
+          ["Time", "time"],
+          ["Status", "status"],
+        ]);
+      }
+      (async () => {
+        user = await api("/api/me");
+        renderAuth();
+        loadDoctors();
+        loadMine();
+        loadAdmin();
+      })();
+    </script>
+  </body>
+</html>
